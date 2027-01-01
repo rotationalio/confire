@@ -11,7 +11,7 @@ CONFIRE_PORT················Integer··············�
 CONFIRE_RATE················Float··········································0.25··························value·between·0·and·1
 CONFIRE_CANCEL··············Unsigned·Integer·······························16····························
 CONFIRE_LOG_LEVEL···········LogLevel·······································info··························
-CONFIRE_TIMEOUT·············Duration·······································30s···························amount·of·time·to·wait·for·a·respone
+CONFIRE_TIMEOUT·············Duration·······································30s···························amount·of·time·to·wait·for·a·response
 DATABASE_URL················String···························································true········database·connection·DSN
 CONFIRE_COLORS_PRIMARY······String·········································#cc6699·······················
 CONFIRE_COLORS_SECONDARY····String·········································#eeffee·······················
