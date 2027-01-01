@@ -4,8 +4,8 @@ import (
 	"testing"
 
 	"go.rtnl.ai/confire"
-	"go.rtnl.ai/confire/assert"
 	"go.rtnl.ai/confire/errors"
+	"go.rtnl.ai/x/assert"
 )
 
 func TestParserError(t *testing.T) {

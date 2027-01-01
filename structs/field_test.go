@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"go.rtnl.ai/confire/assert"
 	"go.rtnl.ai/confire/structs"
+	"go.rtnl.ai/x/assert"
 )
 
 func TestFieldMethods(t *testing.T) {
@@ -18,11 +18,11 @@ func TestFieldMethods(t *testing.T) {
 	assert.Ok(t, err)
 
 	// Assert that we can fetch a tag
-	assert.Equals(t, "hex", hexField.Tag("json"))
-	assert.Equals(t, "", hexField.Tag("yaml"))
+	assert.Equal(t, "hex", hexField.Tag("json"))
+	assert.Equal(t, "", hexField.Tag("yaml"))
 
 	// Assert that we can fetch a value
-	assert.Equals(t, "#42ac32", hexField.Value())
+	assert.Equal(t, "#42ac32", hexField.Value())
 
 	// Check embedded fields
 	embeddedField, err := s.Field("Color")
@@ -38,15 +38,15 @@ func TestFieldMethods(t *testing.T) {
 	assert.Assert(t, !unexported.IsExported(), "expected unexported field to not be exported")
 
 	// Check is zero
-	assert.Assert(t, !hexField.IsZero(), "expected hexfield not not be zero-valued")
+	assert.Assert(t, !hexField.IsZero(), "expected hexField not not be zero-valued")
 
 	createdField, err := s.Field("Created")
 	assert.Ok(t, err)
 	assert.Assert(t, createdField.IsZero(), "expected created field to be zero-valued")
 
 	// Check names and types
-	assert.Equals(t, reflect.String, hexField.Kind())
-	assert.Equals(t, reflect.Struct, createdField.Kind())
+	assert.Equal(t, reflect.String, hexField.Kind())
+	assert.Equal(t, reflect.Struct, createdField.Kind())
 
 	// Test setting
 	err = hexField.Set("hello world")
@@ -54,15 +54,15 @@ func TestFieldMethods(t *testing.T) {
 
 	// Should not be able to set the wrong type
 	err = createdField.Set("hello world")
-	assert.Equals(t, "field is not settable: cannot set type \"string\" on field type \"struct\"", err.Error())
+	assert.Equal(t, "field is not settable: cannot set type \"string\" on field type \"struct\"", err.Error())
 
 	err = unexported.Set("hello world")
-	assert.Equals(t, "field is not exported", err.Error())
+	assert.Equal(t, "field is not exported", err.Error())
 
 	// Test zeroing out the field
 	err = hexField.Zero()
 	assert.Ok(t, err)
-	assert.Equals(t, "", spec.HexCode)
+	assert.Equal(t, "", spec.HexCode)
 }
 
 type WebColor struct {

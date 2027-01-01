@@ -4,7 +4,6 @@ import (
 	"os"
 	"testing"
 
-	"go.rtnl.ai/confire/assert"
 	"go.rtnl.ai/confire/contest"
 )
 
@@ -44,9 +43,9 @@ func TestEnv(t *testing.T) {
 		for key := range env {
 			switch key {
 			case "CONFIRE_DEBUG", "CONFIRE_PORT", "CONFIRE_USER":
-				assert.EnvEquals(t, key, "1")
+				contest.AssertEnvEquals(t, key, "1")
 			case "CONFIRE_RATE", "CONFIRE_TIMEOUT", "CONFIRE_FOO":
-				assert.EnvUnset(t, key)
+				contest.AssertEnvUnset(t, key)
 			default:
 				t.Fatalf("unhandled environment variable: %s", key)
 			}
@@ -56,7 +55,7 @@ func TestEnv(t *testing.T) {
 	t.Run("Set", func(t *testing.T) {
 		cleanup := env.Set()
 		for key, val := range env {
-			assert.EnvEquals(t, key, val)
+			contest.AssertEnvEquals(t, key, val)
 		}
 
 		cleanup()
@@ -69,15 +68,15 @@ func TestEnv(t *testing.T) {
 
 		for _, key := range keys {
 			if val, ok := env[key]; ok {
-				assert.EnvEquals(t, key, val)
+				contest.AssertEnvEquals(t, key, val)
 			} else {
-				assert.EnvUnset(t, key)
+				contest.AssertEnvUnset(t, key)
 			}
 		}
 
 		// Omitted keys should remain unchanged
-		assert.EnvEquals(t, "CONFIRE_PORT", "1")
-		assert.EnvUnset(t, "CONFIRE_TIMEOUT")
+		contest.AssertEnvEquals(t, "CONFIRE_PORT", "1")
+		contest.AssertEnvUnset(t, "CONFIRE_TIMEOUT")
 
 		cleanup()
 		assertIsOriginal(t)
@@ -86,7 +85,7 @@ func TestEnv(t *testing.T) {
 	t.Run("Clear", func(t *testing.T) {
 		cleanup := env.Clear()
 		for key := range env {
-			assert.EnvUnset(t, key)
+			contest.AssertEnvUnset(t, key)
 		}
 
 		cleanup()
@@ -98,14 +97,28 @@ func TestEnv(t *testing.T) {
 		cleanup := env.Clear(keys...)
 
 		for _, key := range keys {
-			assert.EnvUnset(t, key)
+			contest.AssertEnvUnset(t, key)
 		}
 
 		// Omitted keys should remain unchanged
-		assert.EnvEquals(t, "CONFIRE_PORT", "1")
-		assert.EnvUnset(t, "CONFIRE_TIMEOUT")
+		contest.AssertEnvEquals(t, "CONFIRE_PORT", "1")
+		contest.AssertEnvUnset(t, "CONFIRE_TIMEOUT")
 
 		cleanup()
 		assertIsOriginal(t)
 	})
+}
+
+func TestAssertEnvIsSet(t *testing.T) {
+	testCases := map[string]string{
+		"value": "werebear",
+		"empty": "",
+	}
+
+	for name, value := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("CONFIRE_USER", value)
+			contest.AssertEnvIsSet(t, "CONFIRE_USER")
+		})
+	}
 }

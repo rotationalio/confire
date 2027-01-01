@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"go.rtnl.ai/confire/assert"
 	"go.rtnl.ai/confire/errors"
 	"go.rtnl.ai/confire/merge"
+	"go.rtnl.ai/x/assert"
 )
 
 func TestMerge(t *testing.T) {
@@ -24,9 +24,9 @@ func TestMerge(t *testing.T) {
 	changed, err := merge.Merge(dst, src)
 	assert.Ok(t, err)
 	assert.Assert(t, changed, "expected the destination to be changed")
-	assert.Equals(t, uint8(0x7b), dst.Red)
-	assert.Equals(t, uint8(0xa0), dst.Green)
-	assert.Equals(t, uint8(0x5b), dst.Blue)
+	assert.Equal(t, uint8(0x7b), dst.Red)
+	assert.Equal(t, uint8(0xa0), dst.Green)
+	assert.Equal(t, uint8(0x5b), dst.Blue)
 }
 
 func TestMergeEmbedded(t *testing.T) {
@@ -45,10 +45,10 @@ func TestMergeEmbedded(t *testing.T) {
 	changed, err := merge.Merge(dst, src)
 	assert.Ok(t, err)
 	assert.Assert(t, changed, "expected the destination to be changed")
-	assert.Equals(t, "Thistle", dst.Name)
-	assert.Equals(t, uint8(0xd8), dst.Red)
-	assert.Equals(t, uint8(0xbf), dst.Green)
-	assert.Equals(t, uint8(0xd8), dst.Blue)
+	assert.Equal(t, "Thistle", dst.Name)
+	assert.Equal(t, uint8(0xd8), dst.Red)
+	assert.Equal(t, uint8(0xbf), dst.Green)
+	assert.Equal(t, uint8(0xd8), dst.Blue)
 }
 
 func TestMergeNested(t *testing.T) {
@@ -82,7 +82,7 @@ func TestMergeNested(t *testing.T) {
 	changed, err := merge.Merge(dst, src)
 	assert.Ok(t, err)
 	assert.Assert(t, changed, "expected the destination to be changed")
-	assert.Equals(t, "bravo", dst.unexported)
+	assert.Equal(t, "bravo", dst.unexported)
 }
 
 func TestIgnoreEmptyPatch(t *testing.T) {
@@ -98,10 +98,10 @@ func TestIgnoreEmptyPatch(t *testing.T) {
 	changed, err := merge.Merge(&c, struct{}{})
 	assert.Ok(t, err)
 	assert.Assert(t, !changed, "the crayon should not have been changed")
-	assert.Equals(t, "Asparagus", c.Name)
-	assert.Equals(t, uint8(0x7b), c.Red)
-	assert.Equals(t, uint8(0xa0), c.Green)
-	assert.Equals(t, uint8(0x5b), c.Blue)
+	assert.Equal(t, "Asparagus", c.Name)
+	assert.Equal(t, uint8(0x7b), c.Red)
+	assert.Equal(t, uint8(0xa0), c.Green)
+	assert.Equal(t, uint8(0x5b), c.Blue)
 
 	changed, err = merge.Merge(c, struct{}{})
 	assert.Ok(t, err)

@@ -4,9 +4,9 @@ import (
 	"encoding"
 	"testing"
 
-	"go.rtnl.ai/confire/assert"
 	. "go.rtnl.ai/confire/parse"
 	"go.rtnl.ai/confire/structs"
+	"go.rtnl.ai/x/assert"
 )
 
 type Does struct{}
@@ -38,7 +38,7 @@ type Spec struct {
 
 func TestDecoderFrom(t *testing.T) {
 	does := &Does{}
-	doesnot := &DoesNot{}
+	doesNot := &DoesNot{}
 
 	var val interface{}
 	val = does
@@ -46,9 +46,9 @@ func TestDecoderFrom(t *testing.T) {
 	_, ok := val.(Decoder)
 	assert.Assert(t, ok, "expected that does implements Decoder")
 
-	val = doesnot
+	val = doesNot
 	_, ok = val.(Decoder)
-	assert.Assert(t, !ok, "expected that doesnot does not implements Decoder")
+	assert.Assert(t, !ok, "expected that doesNot does not implements Decoder")
 
 	spec := &Spec{Does: &Does{}, DoesNot: &DoesNot{}}
 	s, err := structs.New(spec)
@@ -71,7 +71,7 @@ func TestDecoderFrom(t *testing.T) {
 
 func TestSetterFrom(t *testing.T) {
 	does := &Does{}
-	doesnot := &DoesNot{}
+	doesNot := &DoesNot{}
 
 	var val interface{}
 	val = does
@@ -79,9 +79,9 @@ func TestSetterFrom(t *testing.T) {
 	_, ok := val.(Setter)
 	assert.Assert(t, ok, "expected that does implements Setter")
 
-	val = doesnot
+	val = doesNot
 	_, ok = val.(Setter)
-	assert.Assert(t, !ok, "expected that doesnot does not implements Setter")
+	assert.Assert(t, !ok, "expected that doesNot does not implements Setter")
 
 	spec := &Spec{Does: &Does{}, DoesNot: &DoesNot{}}
 	s, err := structs.New(spec)
@@ -103,7 +103,7 @@ func TestSetterFrom(t *testing.T) {
 
 func TestTextUnmarshalerFrom(t *testing.T) {
 	does := &Does{}
-	doesnot := &DoesNot{}
+	doesNot := &DoesNot{}
 
 	var val interface{}
 	val = does
@@ -111,9 +111,9 @@ func TestTextUnmarshalerFrom(t *testing.T) {
 	_, ok := val.(encoding.TextUnmarshaler)
 	assert.Assert(t, ok, "expected that does implements TextUnmarshaler")
 
-	val = doesnot
+	val = doesNot
 	_, ok = val.(encoding.TextUnmarshaler)
-	assert.Assert(t, !ok, "expected that doesnot does not implements TextUnmarshaler")
+	assert.Assert(t, !ok, "expected that doesNot does not implements TextUnmarshaler")
 
 	spec := &Spec{Does: &Does{}, DoesNot: &DoesNot{}}
 	s, err := structs.New(spec)
@@ -135,7 +135,7 @@ func TestTextUnmarshalerFrom(t *testing.T) {
 
 func TestBinaryUnmarshalerFrom(t *testing.T) {
 	does := &Does{}
-	doesnot := &DoesNot{}
+	doesNot := &DoesNot{}
 
 	var val interface{}
 	val = does
@@ -143,9 +143,9 @@ func TestBinaryUnmarshalerFrom(t *testing.T) {
 	_, ok := val.(encoding.BinaryUnmarshaler)
 	assert.Assert(t, ok, "expected that does implements BinaryUnmarshaler")
 
-	val = doesnot
+	val = doesNot
 	_, ok = val.(encoding.BinaryUnmarshaler)
-	assert.Assert(t, !ok, "expected that doesnot does not implements BinaryUnmarshaler")
+	assert.Assert(t, !ok, "expected that doesNot does not implements BinaryUnmarshaler")
 
 	spec := &Spec{Does: &Does{}, DoesNot: &DoesNot{}}
 	s, err := structs.New(spec)

@@ -4,10 +4,12 @@ import (
 	"testing"
 	"time"
 
-	"go.rtnl.ai/confire/assert"
 	"go.rtnl.ai/confire/errors"
 	"go.rtnl.ai/confire/structs"
+	"go.rtnl.ai/x/assert"
 )
+
+//cSpell:ignore foos fooi fooip foof foosp foofp
 
 func TestNewIsPointer(t *testing.T) {
 	// Test struct initialization and IsPointer method
@@ -59,7 +61,7 @@ func TestName(t *testing.T) {
 	for _, tc := range testCases {
 		s, err := structs.New(tc.spec)
 		assert.Ok(t, err)
-		assert.Equals(t, tc.name, s.Name())
+		assert.Equal(t, tc.name, s.Name())
 	}
 }
 
@@ -69,8 +71,8 @@ func TestNames(t *testing.T) {
 
 	fields := s.Names()
 	expected := []string{"Debug", "Name", "Port", "Rate", "Users", "Authn", "Timeout", "Started", "Colors", "OptionalColors", "Nested", "OptionalNested", "Level", "unexported"}
-	assert.Equals(t, 14, len(fields))
-	assert.Equals(t, expected, fields)
+	assert.Equal(t, 14, len(fields))
+	assert.Equal(t, expected, fields)
 }
 
 func TestFields(t *testing.T) {
@@ -78,7 +80,7 @@ func TestFields(t *testing.T) {
 	assert.Ok(t, err)
 
 	fields := s.Fields()
-	assert.Equals(t, 14, len(fields))
+	assert.Equal(t, 14, len(fields))
 }
 
 func TestField(t *testing.T) {

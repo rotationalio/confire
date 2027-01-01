@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"go.rtnl.ai/confire/assert"
 	. "go.rtnl.ai/confire/env"
+	"go.rtnl.ai/x/assert"
 )
 
 const testPrefix = "confire"
@@ -147,32 +147,32 @@ func TestProcess(t *testing.T) {
 	err := Process(testPrefix, &s)
 	assert.Ok(t, err)
 
-	assert.Equals(t, "127.0.0.7", s.NoPrefixWithAlt)
+	assert.Equal(t, "127.0.0.7", s.NoPrefixWithAlt)
 	assert.True(t, s.Debug)
-	assert.Equals(t, 8888, s.Port)
-	assert.Equals(t, float32(0.25), s.Rate)
-	assert.Equals(t, uint32(30), s.TTL)
-	assert.Equals(t, "werebear", s.User)
-	assert.Equals(t, 5*time.Minute, s.Timeout)
-	assert.Equals(t, []string{"werewolf", "vampire", "ghast"}, s.AdminUsers)
-	assert.Equals(t, []int{3, 7, 12}, s.MagicNumbers)
+	assert.Equal(t, 8888, s.Port)
+	assert.Equal(t, float32(0.25), s.Rate)
+	assert.Equal(t, uint32(30), s.TTL)
+	assert.Equal(t, "werebear", s.User)
+	assert.Equal(t, 5*time.Minute, s.Timeout)
+	assert.Equal(t, []string{"werewolf", "vampire", "ghast"}, s.AdminUsers)
+	assert.Equal(t, []int{3, 7, 12}, s.MagicNumbers)
 	assert.True(t, len(s.EmptyNumbers) == 0)
-	assert.Equals(t, []byte("theeaglefliesatmidnight"), s.ByteSlice)
-	assert.Equals(t, "", s.Ignored)
-	assert.Equals(t, map[string]int{"red": 1, "green": 2, "blue": 3}, s.ColorCodes)
-	assert.Equals(t, "iamnested", s.NestedSpecification.Property)
-	assert.Equals(t, "iamouterinner", s.NestedSpecification.PropertyNoPrefix)
-	assert.Equals(t, "after", s.AfterNested)
-	assert.Equals(t, "decoded", s.DecodeStruct.Value)
-	assert.Equals(t, time.Date(2023, 7, 19, 14, 53, 6, 0, time.UTC), s.Datetime)
-	assert.Equals(t, uint32(24), s.MultiWordVarWithAutoSplit)
-	assert.Equals(t, uint32(25), s.MultiWordACRWithAutoSplit)
+	assert.Equal(t, []byte("theeaglefliesatmidnight"), s.ByteSlice)
+	assert.Equal(t, "", s.Ignored)
+	assert.Equal(t, map[string]int{"red": 1, "green": 2, "blue": 3}, s.ColorCodes)
+	assert.Equal(t, "iamnested", s.NestedSpecification.Property)
+	assert.Equal(t, "iamouterinner", s.NestedSpecification.PropertyNoPrefix)
+	assert.Equal(t, "after", s.AfterNested)
+	assert.Equal(t, "decoded", s.DecodeStruct.Value)
+	assert.Equal(t, time.Date(2023, 7, 19, 14, 53, 6, 0, time.UTC), s.Datetime)
+	assert.Equal(t, uint32(24), s.MultiWordVarWithAutoSplit)
+	assert.Equal(t, uint32(25), s.MultiWordACRWithAutoSplit)
 
 	u, err := url.Parse("https://rotational.io/blog/")
 	assert.Ok(t, err)
 
-	assert.Equals(t, *u, *s.UrlValue.Value)
-	assert.Equals(t, *u, *s.UrlPointer.Value)
+	assert.Equal(t, *u, *s.UrlValue.Value)
+	assert.Equal(t, *u, *s.UrlPointer.Value)
 }
 
 func TestCustomValueFields(t *testing.T) {
@@ -197,10 +197,10 @@ func TestCustomValueFields(t *testing.T) {
 	err := Process(testPrefix, &s)
 	assert.Ok(t, err)
 
-	assert.Equals(t, "foo", s.Foo)
-	assert.Equals(t, "[bar]", s.Bar.String())
-	assert.Equals(t, `["baz"]`, s.Baz.String())
-	assert.Equals(t, `setterstruct{"inner"}`, s.Struct.Inner)
+	assert.Equal(t, "foo", s.Foo)
+	assert.Equal(t, "[bar]", s.Bar.String())
+	assert.Equal(t, `["baz"]`, s.Baz.String())
+	assert.Equal(t, `setterstruct{"inner"}`, s.Struct.Inner)
 }
 
 func TestCustomPointerFields(t *testing.T) {
@@ -226,10 +226,10 @@ func TestCustomPointerFields(t *testing.T) {
 	err := Process(testPrefix, &s)
 	assert.Ok(t, err)
 
-	assert.Equals(t, "foo", s.Foo)
-	assert.Equals(t, "[bar]", s.Bar.String())
-	assert.Equals(t, `["baz"]`, s.Baz.String())
-	assert.Equals(t, `setterstruct{"inner"}`, s.Struct.Inner)
+	assert.Equal(t, "foo", s.Foo)
+	assert.Equal(t, "[bar]", s.Bar.String())
+	assert.Equal(t, `["baz"]`, s.Baz.String())
+	assert.Equal(t, `setterstruct{"inner"}`, s.Struct.Inner)
 }
 
 func BenchmarkGather(b *testing.B) {

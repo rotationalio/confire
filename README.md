@@ -1,5 +1,7 @@
 # Confire
 
+<!--cSpell:ignore VARNAME BINDADDR VALIDLANGS verr strconv -->
+
 [![Go Reference](https://pkg.go.dev/badge/go.rtnl.ai/confire.svg)](https://pkg.go.dev/go.rtnl.ai/confire)
 [![Tests](https://github.com/rotationalio/confire/actions/workflows/test.yaml/badge.svg)](https://github.com/rotationalio/confire/actions/workflows/test.yaml)
 
@@ -198,7 +200,7 @@ type Config struct {
 }
 ```
 
-This will cause the environment variable to become `$MYAPP_BIND_ADDR` for the `BindAddr` variable. The library does it's best to preserve acryonyms so the `TCPHosts` variable will be looked up using `$MYAPP_TCP_HOSTS`.
+This will cause the environment variable to become `$MYAPP_BIND_ADDR` for the `BindAddr` variable. The library does it's best to preserve acronyms so the `TCPHosts` variable will be looked up using `$MYAPP_TCP_HOSTS`.
 
 You can also specify manual overrides for the environment variable which will provide an alternate lookup:
 
@@ -587,6 +589,19 @@ func TestConfValidation(t *testing.T) {
 
 func TestSubsetOfKeys(t *testing.T) {
 	t.Cleanup(env.Set("MYAPP_TIMEOUT", "MYAPP_RATE", "MYAPP_PEERS"))
+}
+```
+
+To check the state of the environment, use `contest.AssertEnvEquals`, `contest.AssertEnvIsSet` and `contest.AssertEnvUnset`, which fail the test immediately if the assertion does not hold:
+
+```go
+func TestEnvironment(t *testing.T) {
+	t.Cleanup(env.Set("MYAPP_PORT"))
+	t.Cleanup(env.Clear("MYAPP_TIMEOUT"))
+
+	contest.AssertEnvEquals(t, "MYAPP_PORT", "8888")
+	contest.AssertEnvIsSet(t, "MYAPP_PORT")
+	contest.AssertEnvUnset(t, "MYAPP_TIMEOUT")
 }
 ```
 

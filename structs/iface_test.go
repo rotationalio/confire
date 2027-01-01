@@ -4,18 +4,18 @@ import (
 	"testing"
 	"time"
 
-	"go.rtnl.ai/confire/assert"
 	"go.rtnl.ai/confire/structs"
+	"go.rtnl.ai/x/assert"
 )
 
 func TestTimeIsZero(t *testing.T) {
 	ts := time.Time{}
-	var i interface{} = ts
+	var i any = ts
 
 	_, ok := i.(structs.Zero)
 	assert.Assert(t, ok, "time must implement the zero interface")
 
-	var p interface{} = &ts
+	var p any = &ts
 	_, ok = p.(structs.Zero)
 	assert.Assert(t, ok, "time pointer must implement the zero interface")
 }

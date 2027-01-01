@@ -4,55 +4,57 @@ import (
 	"errors"
 	"testing"
 
-	"go.rtnl.ai/confire/assert"
 	. "go.rtnl.ai/confire/errors"
+	"go.rtnl.ai/x/assert"
 )
+
+//cSpell:ignore badport
 
 func TestValidationErrors(t *testing.T) {
 	errs := make(ValidationErrors, 0, 3)
-	assert.Equals(t, "0 validation errors occurred:", errs.Error())
+	assert.Equal(t, "0 validation errors occurred:", errs.Error())
 
 	errs = append(errs, Required("", "foo"))
-	assert.Equals(t, "invalid configuration: foo is required but not set", errs.Error())
+	assert.Equal(t, "invalid configuration: foo is required but not set", errs.Error())
 	assert.True(t, errs.Contains(ErrMissingRequired))
 	assert.False(t, errs.Contains(ErrNotAStruct))
 
 	errs = append(errs, Wrap("", "colors", "at least one color must be specified", errors.New("at least one color should be specified")))
-	assert.Equals(t, "2 validation errors occurred:\n    - invalid configuration: foo is required but not set\n    - invalid configuration: colors at least one color must be specified", errs.Error())
+	assert.Equal(t, "2 validation errors occurred:\n    - invalid configuration: foo is required but not set\n    - invalid configuration: colors at least one color must be specified", errs.Error())
 
 	invalid := Invalid("", "port", "port number out of range")
 	errs = append(errs, invalid)
-	assert.Equals(t, "3 validation errors occurred:\n    - invalid configuration: foo is required but not set\n    - invalid configuration: colors at least one color must be specified\n    - invalid configuration: port port number out of range", errs.Error())
+	assert.Equal(t, "3 validation errors occurred:\n    - invalid configuration: foo is required but not set\n    - invalid configuration: colors at least one color must be specified\n    - invalid configuration: port port number out of range", errs.Error())
 	assert.True(t, errs.Contains(invalid))
 	assert.False(t, errs.Contains(ErrNotAStruct))
 }
 
 func TestJoin(t *testing.T) {
 	t.Run("Nil", func(t *testing.T) {
-		assert.Equals(t, nil, Join(nil))
-		assert.Equals(t, nil, Join(nil, nil))
-		assert.Equals(t, nil, Join(nil, nil, nil))
-		assert.Equals(t, nil, Join(nil, nil, nil, nil))
-		assert.Equals(t, nil, Join(ValidationErrors{}, nil))
-		assert.Equals(t, nil, Join(ValidationErrors{}, nil, nil))
-		assert.Equals(t, nil, Join(ValidationErrors{}, nil, nil, nil))
-		assert.Equals(t, nil, Join(nil, ValidationErrors{}))
-		assert.Equals(t, nil, Join(nil, ValidationErrors{}, nil))
-		assert.Equals(t, nil, Join(nil, ValidationErrors{}, nil, ValidationErrors{}))
-		assert.Equals(t, nil, Join(ValidationErrors{}, nil, ValidationErrors{}, nil))
-		assert.Equals(t, nil, Join(ValidationErrors{}, ValidationErrors{}, ValidationErrors{}, ValidationErrors{}))
+		assert.Equal(t, nil, Join(nil))
+		assert.Equal(t, nil, Join(nil, nil))
+		assert.Equal(t, nil, Join(nil, nil, nil))
+		assert.Equal(t, nil, Join(nil, nil, nil, nil))
+		assert.Equal(t, nil, Join(ValidationErrors{}, nil))
+		assert.Equal(t, nil, Join(ValidationErrors{}, nil, nil))
+		assert.Equal(t, nil, Join(ValidationErrors{}, nil, nil, nil))
+		assert.Equal(t, nil, Join(nil, ValidationErrors{}))
+		assert.Equal(t, nil, Join(nil, ValidationErrors{}, nil))
+		assert.Equal(t, nil, Join(nil, ValidationErrors{}, nil, ValidationErrors{}))
+		assert.Equal(t, nil, Join(ValidationErrors{}, nil, ValidationErrors{}, nil))
+		assert.Equal(t, nil, Join(ValidationErrors{}, ValidationErrors{}, ValidationErrors{}, ValidationErrors{}))
 	})
 
 	t.Run("Single", func(t *testing.T) {
 		required := Required("", "foo")
-		assert.Equals(t, required, Join(required))
-		assert.Equals(t, required, Join(required, nil))
-		assert.Equals(t, required, Join(nil, required))
-		assert.Equals(t, required, Join(ValidationErrors{}, required))
-		assert.Equals(t, required, Join(required, nil, nil))
-		assert.Equals(t, required, Join(nil, required, nil))
-		assert.Equals(t, required, Join(ValidationErrors{}, nil, required, nil, nil))
-		assert.Equals(t, required, Join(ValidationErrors{}, nil, nil, nil, required))
+		assert.Equal(t, required, Join(required))
+		assert.Equal(t, required, Join(required, nil))
+		assert.Equal(t, required, Join(nil, required))
+		assert.Equal(t, required, Join(ValidationErrors{}, required))
+		assert.Equal(t, required, Join(required, nil, nil))
+		assert.Equal(t, required, Join(nil, required, nil))
+		assert.Equal(t, required, Join(ValidationErrors{}, nil, required, nil, nil))
+		assert.Equal(t, required, Join(ValidationErrors{}, nil, nil, nil, required))
 	})
 
 	t.Run("Multiple", func(t *testing.T) {
@@ -84,7 +86,7 @@ func TestJoin(t *testing.T) {
 			err := Join(tc.err, tc.errs...)
 			verrs, isverr := err.(ValidationErrors)
 			assert.True(t, isverr)
-			assert.Equals(t, tc.expectedLength, len(verrs))
+			assert.Equal(t, tc.expectedLength, len(verrs))
 			for _, err := range tc.expectedContains {
 				assert.True(t, verrs.Contains(err))
 			}

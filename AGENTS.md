@@ -17,8 +17,7 @@ Confire (`go.rtnl.ai/confire`) is a configuration management library for service
 - `structs/`: reflection helpers (adapted from `fatih/structs`).
 - `usage/`: prints the environment variables a config accepts. Golden files are in `usage/testdata/`.
 - `merge/`: experimental merging of non-zero values from one struct into another.
-- `contest/`: exported helpers for setting and clearing environment variables in tests.
-- `assert/`: local test assertions, to be replaced by `go.rtnl.ai/x/assert`. Do not extend it.
+- `contest/`: exported helpers for setting, clearing and asserting environment variables in tests.
 
 ## Commands
 
@@ -39,7 +38,7 @@ Confire (`go.rtnl.ai/confire`) is a configuration management library for service
 - Use `any` instead of `interface{}`.
 - Do not use `errors.New` inside of functions, instead define errors as variables in the `errors` subpackage and return the variable.
 - Wrap a sentinel error with `%w` when adding context to it.
-- Import errors only from `go.rtnl.ai/confire/errors`, not the standard library `errors`. It re-exports `New`, `Is`, `As`, `AsType` and `Fmt` (`fmt.Errorf`); add a re-export there if another is needed. The exceptions are the `errors` package itself and `assert/` (importing it there would cause a test import cycle).
+- Import errors only from `go.rtnl.ai/confire/errors`, not the standard library `errors`. It re-exports `New`, `Is`, `As`, `AsType` and `Fmt` (`fmt.Errorf`); add a re-export there if another is needed. The exception is the `errors` package itself.
 - Each package with a package comment keeps it at the top of its main file; exported identifiers get godoc comments.
 - Provide a `Must*` variant that panics where a `Process` function is commonly called at startup.
 - Update this file when project conventions change.

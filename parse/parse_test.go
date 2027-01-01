@@ -10,21 +10,21 @@ import (
 	"testing"
 	"time"
 
-	"go.rtnl.ai/confire/assert"
 	"go.rtnl.ai/confire/parse"
 	"go.rtnl.ai/confire/structs"
+	"go.rtnl.ai/x/assert"
 )
 
 func TestParse(t *testing.T) {
 	var s string
 	err := parse.Parse("super", reflect.ValueOf(&s))
 	assert.Ok(t, err)
-	assert.Equals(t, "super", s)
+	assert.Equal(t, "super", s)
 
 	var dur time.Duration
 	err = parse.Parse("1h3m", reflect.ValueOf(&dur))
 	assert.Ok(t, err)
-	assert.Equals(t, time.Hour+(3*time.Minute), dur)
+	assert.Equal(t, time.Hour+(3*time.Minute), dur)
 }
 
 func TestParseField(t *testing.T) {
@@ -75,7 +75,7 @@ func TestParseField(t *testing.T) {
 		tc := testCases[field.Name()]
 		err := parse.ParseField(tc.value, field)
 		assert.Ok(t, err)
-		assert.Equals(t, tc.expected, field.Value())
+		assert.Equal(t, tc.expected, field.Value())
 	}
 }
 

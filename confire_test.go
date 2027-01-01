@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"go.rtnl.ai/confire"
-	"go.rtnl.ai/confire/assert"
 	"go.rtnl.ai/confire/contest"
+	"go.rtnl.ai/x/assert"
 )
 
 //============================================================================
@@ -181,7 +181,7 @@ func TestConfig(t *testing.T) {
 	err := confire.Process("confire", &conf)
 	assert.Ok(t, err)
 
-	assert.Equals(t, validConfig, conf)
+	assert.Equal(t, validConfig, conf)
 }
 
 func TestValidation(t *testing.T) {
@@ -191,17 +191,17 @@ func TestValidation(t *testing.T) {
 
 		var conf Config
 		err := confire.Process("confire", &conf)
-		assert.NotOk(t, err)
+		assert.Error(t, err)
 		assert.True(t, confire.IsValidationErrors(err))
 
 		errs, ok := confire.ValidationErrors(err)
 		assert.True(t, ok)
 		assert.Assert(t, len(errs) == 5, "expected 5 validation errors got %d", len(errs))
-		assert.Equals(t, "invalid configuration: ServiceName is required but not set", errs[0].Error())
-		assert.Equals(t, "invalid configuration: URL is required but not set", errs[1].Error())
-		assert.Equals(t, "invalid configuration: ui.palette is required but not set", errs[2].Error())
-		assert.Equals(t, "invalid configuration: ui.palette primary color must be included in the palette", errs[3].Error())
-		assert.Equals(t, "invalid configuration: ui.palette secondary color must be included in the palette", errs[4].Error())
+		assert.Equal(t, "invalid configuration: ServiceName is required but not set", errs[0].Error())
+		assert.Equal(t, "invalid configuration: URL is required but not set", errs[1].Error())
+		assert.Equal(t, "invalid configuration: ui.palette is required but not set", errs[2].Error())
+		assert.Equal(t, "invalid configuration: ui.palette primary color must be included in the palette", errs[3].Error())
+		assert.Equal(t, "invalid configuration: ui.palette secondary color must be included in the palette", errs[4].Error())
 	})
 
 	t.Run("SoWrong", func(t *testing.T) {
@@ -217,17 +217,17 @@ func TestValidation(t *testing.T) {
 
 		var conf Config
 		err := confire.Process("confire", &conf)
-		assert.NotOk(t, err)
+		assert.Error(t, err)
 		assert.Assert(t, confire.IsValidationErrors(err), "expected validation errors got %s", err.Error())
 
 		errs, ok := confire.ValidationErrors(err)
 		assert.True(t, ok)
 		assert.Assert(t, len(errs) == 6, "expected 6 validation errors got %d", len(errs))
-		assert.Equals(t, "invalid configuration: port must be in the integer range [1024, 65535]", errs[0].Error())
-		assert.Equals(t, "invalid configuration: rate must be in the float range [0.0, 1.0]", errs[1].Error())
-		assert.Equals(t, "invalid configuration: ServiceName is required but not set", errs[2].Error())
-		assert.Equals(t, "invalid configuration: URL is required but not set", errs[3].Error())
-		assert.Equals(t, "invalid configuration: ui.palette primary color must be included in the palette", errs[4].Error())
-		assert.Equals(t, "invalid configuration: ui.palette secondary color must be included in the palette", errs[5].Error())
+		assert.Equal(t, "invalid configuration: port must be in the integer range [1024, 65535]", errs[0].Error())
+		assert.Equal(t, "invalid configuration: rate must be in the float range [0.0, 1.0]", errs[1].Error())
+		assert.Equal(t, "invalid configuration: ServiceName is required but not set", errs[2].Error())
+		assert.Equal(t, "invalid configuration: URL is required but not set", errs[3].Error())
+		assert.Equal(t, "invalid configuration: ui.palette primary color must be included in the palette", errs[4].Error())
+		assert.Equal(t, "invalid configuration: ui.palette secondary color must be included in the palette", errs[5].Error())
 	})
 }
