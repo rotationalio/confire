@@ -333,6 +333,13 @@ Fields and structs can be automatically validated after processing by confire or
 
 All three methods can be used in the above order to perform validation and all methods specified by the struct tag must pass in order for the validation to pass.
 
+Each `Validate` method is called exactly once, on the configuration struct itself, on nested structs, and on embedded types, whether it has a value or a pointer receiver. Note that:
+
+- Methods with a pointer receiver require that you pass a pointer to your configuration struct.
+- If a field is required and zero-valued, its `Validate` method is not called.
+- Go promotes the methods of an embedded type to the outer struct; confire does not call a promoted method a second time. If the outer struct declares its own `Validate` method, both are called.
+- The `Validate` method of an ignored embedded field is not called.
+
 The required tag is pretty straight forward:
 
 ```go

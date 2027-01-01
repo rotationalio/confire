@@ -14,6 +14,8 @@ const (
 	tagRequired  = "required"
 	tagValidator = "validate"
 	tagIgnored   = "ignored"
+
+	methodValidate = "Validate"
 )
 
 type Validator interface {
@@ -27,7 +29,17 @@ type Validator interface {
 // value. The invalid configuration is returned as a multi-error. If the validate tag
 // is set to ignored or the field has no required/validate tag and is not a Validator,
 // then no validation is applied to the field.
-func Validate(spec interface{}) (err error) {
+//
+// The Validate method of the spec itself and of any nested struct is called once,
+// whether it has a value or a pointer receiver. Pointer receivers require that spec is
+// a pointer to a struct. The Validate method of a zero-valued field that is required is
+// not called.
+//
+// A Validate method that is promoted from an embedded type is not called a second time
+// through the struct that embeds it, and is not called at all if the embedded field is
+// ignored. A struct that declares its own Validate method and embeds a validator has
+// both methods called.
+func Validate(spec any) (err error) {
 	var infos []Info
 	if infos, err = Gather(spec); err != nil {
 		return err
@@ -54,19 +66,36 @@ func Validate(spec interface{}) (err error) {
 	}
 }
 
-func Gather(spec interface{}) (infos []Info, err error) {
+// Gather returns the validators of the spec and of its fields, including the fields of
+// nested structs, in the order that Validate applies them. The validator of the spec
+// itself comes first and has a nil Field. Nil pointers to structs are allocated.
+func Gather(spec any) (infos []Info, err error) {
 	var s *structs.Struct
 	if s, err = structs.New(spec); err != nil {
 		return nil, errors.ErrInvalidSpecification
 	}
 
 	// Create the infos to gather
-	infos = make([]Info, 0, s.NumField())
+	infos = make([]Info, 0, s.NumField()+1)
 
 	// If the spec implements the Validate method, add it to the infos
-	if validator, ok := ValidatorAs(s); ok && validator != nil {
+	if validator, ok := ValidatorAs(s); ok && validator != nil && !coveredByEmbedded(indirect(reflect.TypeOf(spec))) {
 		infos = append(infos, Info{Validate: validator})
 	}
+
+	var fields []Info
+	if fields, err = gatherFields(s); err != nil {
+		return nil, err
+	}
+
+	return append(infos, fields...), nil
+}
+
+// gatherFields returns the validators of the fields of s. It does not include the
+// validator of s: for a nested struct that is collected by the field that holds it, so
+// that it is only called once and its errors are reported with the field name.
+func gatherFields(s *structs.Struct) (infos []Info, err error) {
+	infos = make([]Info, 0, s.NumField())
 
 	// Find validators for the fields
 	for _, field := range s.Fields() {
@@ -98,8 +127,13 @@ func Gather(spec interface{}) (infos []Info, err error) {
 
 		// If this is a struct then gather validators for the nested fields
 		if field.Kind() == reflect.Struct {
+			var nested *structs.Struct
+			if nested, err = structs.New(field.Pointer()); err != nil {
+				return nil, errors.ErrInvalidSpecification
+			}
+
 			var subinfos []Info
-			if subinfos, err = Gather(field.Pointer()); err != nil {
+			if subinfos, err = gatherFields(nested); err != nil {
 				return nil, err
 			}
 			infos = append(infos, subinfos...)
@@ -114,7 +148,7 @@ func Gather(spec interface{}) (infos []Info, err error) {
 		}
 
 		// Check if the field is a validator
-		if validator := ValidatorFrom(field); validator != nil {
+		if validator := ValidatorFrom(field); validator != nil && !coveredByEmbedded(field.Type()) {
 			validators = append(validators, validator)
 		}
 
@@ -158,12 +192,11 @@ func ValidatorFrom(field *structs.Field) (v Validator) {
 	return v
 }
 
-// Attempts to get a Validator variable from the specified struct.
+// Attempts to get a Validator variable from the specified struct. Methods with a
+// pointer receiver are only found if s wraps a pointer to a struct.
 func ValidatorAs(s *structs.Struct) (Validator, bool) {
-	if s.Implements((*Validator)(nil)) {
-		return s.Interface().(Validator), true
-	}
-	return nil, false
+	v, ok := s.Interface().(Validator)
+	return v, ok
 }
 
 func isTrue(s string) bool {
