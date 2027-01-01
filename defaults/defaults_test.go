@@ -1,12 +1,12 @@
 package defaults_test
 
 import (
-	"errors"
 	"testing"
 	"time"
 
 	"go.rtnl.ai/confire/assert"
 	"go.rtnl.ai/confire/defaults"
+	"go.rtnl.ai/confire/errors"
 )
 
 type Specification struct {

@@ -14,8 +14,6 @@ import (
 	"strconv"
 	"strings"
 
-	goerrs "errors"
-
 	"go.rtnl.ai/confire/errors"
 	"go.rtnl.ai/confire/parse"
 	"go.rtnl.ai/confire/structs"
@@ -47,7 +45,7 @@ func Process(prefix string, spec interface{}) error {
 		// Process the field from the environment
 		if err = parse.ParseField(value, info.Field); err != nil {
 			target := &errors.ParseError{}
-			if goerrs.As(err, &target) {
+			if errors.As(err, &target) {
 				target.Source = info.Key
 				return target
 			}

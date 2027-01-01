@@ -1,12 +1,11 @@
 package validate_test
 
 import (
-	"errors"
 	"testing"
 	"time"
 
 	"go.rtnl.ai/confire/assert"
-	confireErrors "go.rtnl.ai/confire/errors"
+	"go.rtnl.ai/confire/errors"
 	"go.rtnl.ai/confire/validate"
 )
 
@@ -32,7 +31,7 @@ func TestValidator(t *testing.T) {
 	err = validate.Validate(invalid)
 	assert.Assert(t, err != nil, "expected a validation error to have occurred")
 
-	var target confireErrors.ValidationErrors
+	var target errors.ValidationErrors
 	ok := errors.As(err, &target)
 	assert.True(t, ok)
 	assert.Assert(t, len(target) == 3, "expected 3 validation errors got %s", target)
@@ -57,7 +56,7 @@ func TestRequired(t *testing.T) {
 	err := validate.Validate(invalid)
 	assert.Assert(t, err != nil, "expected a validation error to have occurred")
 
-	var target confireErrors.ValidationErrors
+	var target errors.ValidationErrors
 	ok := errors.As(err, &target)
 	assert.True(t, ok)
 	assert.Assert(t, len(target) == 3, "expected 3 validation errors")
@@ -66,7 +65,7 @@ func TestRequired(t *testing.T) {
 	err = validate.Validate(partial)
 	assert.Assert(t, err != nil, "expected a validation error to have occurred")
 
-	var single *confireErrors.InvalidConfig
+	var single *errors.InvalidConfig
 	ok = errors.As(err, &single)
 	assert.True(t, ok)
 
@@ -193,7 +192,7 @@ func TestRequiredTypes(t *testing.T) {
 	err = validate.Validate(invalid)
 	assert.Assert(t, err != nil, "expected a validation error to have occurred")
 
-	var target confireErrors.ValidationErrors
+	var target errors.ValidationErrors
 	ok := errors.As(err, &target)
 	assert.True(t, ok)
 	assert.Assert(t, len(target) == len(infos), "expected %d validation errors", len(infos))
