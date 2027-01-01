@@ -14,6 +14,22 @@ var (
 	ErrMissingRequired      = errors.New("required field is zero valued")
 )
 
+// Reduce namespacing conflicts by adding error functions from the errors package.
+var (
+	New = errors.New
+	Fmt = fmt.Errorf
+	Is  = errors.Is
+	As  = errors.As
+	// Join = errors.Join
+)
+
+// AsType returns the first error in the tree of err that has the type E, and reports
+// whether there is one. It is errors.AsType of the standard library, which cannot be
+// assigned to a variable as the functions above are because it is generic.
+func AsType[E error](err error) (E, bool) {
+	return errors.AsType[E](err)
+}
+
 type ValidationErrors []*InvalidConfig
 
 func (e ValidationErrors) Error() string {

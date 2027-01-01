@@ -1,14 +1,10 @@
 package confire
 
-import (
-	"errors"
-
-	confireErrors "go.rtnl.ai/confire/errors"
-)
+import "go.rtnl.ai/confire/errors"
 
 // Extract a parse error from an error if it is one.
-func ParseError(err error) (*confireErrors.ParseError, bool) {
-	target := &confireErrors.ParseError{}
+func ParseError(err error) (*errors.ParseError, bool) {
+	target := &errors.ParseError{}
 	if ok := errors.As(err, &target); ok {
 		return target, true
 	}
@@ -17,13 +13,13 @@ func ParseError(err error) (*confireErrors.ParseError, bool) {
 
 // Returns true if the underlying error is a parser error.
 func IsParseError(err error) bool {
-	target := &confireErrors.ParseError{}
+	target := &errors.ParseError{}
 	return errors.As(err, &target)
 }
 
 // Extract validation errors from an error if it is one.
-func ValidationErrors(err error) (confireErrors.ValidationErrors, bool) {
-	target := confireErrors.ValidationErrors{}
+func ValidationErrors(err error) (errors.ValidationErrors, bool) {
+	target := errors.ValidationErrors{}
 	if ok := errors.As(err, &target); ok {
 		return target, true
 	}
@@ -32,13 +28,13 @@ func ValidationErrors(err error) (confireErrors.ValidationErrors, bool) {
 
 // Returns true if the underlying error is a validation error.
 func IsValidationErrors(err error) bool {
-	target := confireErrors.ValidationErrors{}
+	target := errors.ValidationErrors{}
 	return errors.As(err, &target)
 }
 
 // Extract a configuration error from an error if it is one.
-func InvalidConfig(err error) (*confireErrors.InvalidConfig, bool) {
-	target := &confireErrors.InvalidConfig{}
+func InvalidConfig(err error) (*errors.InvalidConfig, bool) {
+	target := &errors.InvalidConfig{}
 	if ok := errors.As(err, &target); ok {
 		return target, true
 	}
@@ -47,15 +43,15 @@ func InvalidConfig(err error) (*confireErrors.InvalidConfig, bool) {
 
 // Returns true if the underlying error is a configuration error.
 func IsInvalidConfig(err error) bool {
-	target := &confireErrors.InvalidConfig{}
+	target := &errors.InvalidConfig{}
 	return errors.As(err, &target)
 }
 
 // Bringing in the errors from the errors package for convenience.
 var (
-	Required = confireErrors.Required
-	Invalid  = confireErrors.Invalid
-	Parse    = confireErrors.Parse
-	Wrap     = confireErrors.Wrap
-	Join     = confireErrors.Join
+	Required = errors.Required
+	Invalid  = errors.Invalid
+	Parse    = errors.Parse
+	Wrap     = errors.Wrap
+	Join     = errors.Join
 )

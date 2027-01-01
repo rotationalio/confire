@@ -47,7 +47,7 @@ CONFIRE_LOG_LEVEL
 ··[default]·····info
 ··[required]····
 CONFIRE_TIMEOUT
-··[description]·amount·of·time·to·wait·for·a·respone
+··[description]·amount·of·time·to·wait·for·a·response
 ··[type]········Duration
 ··[default]·····30s
 ··[required]····

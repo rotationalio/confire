@@ -105,7 +105,7 @@ type Specification struct {
 	Rate     float64       `default:"0.25" desc:"value between 0 and 1"`
 	Cancel   uint16        `default:"16"`
 	LogLevel LogLevel      `default:"info" split_words:"true"`
-	Timeout  time.Duration `default:"30s" desc:"amount of time to wait for a respone"`
+	Timeout  time.Duration `default:"30s" desc:"amount of time to wait for a response"`
 	Database struct {
 		URL string `required:"true" env:"DATABASE_URL" desc:"database connection DSN"`
 	}

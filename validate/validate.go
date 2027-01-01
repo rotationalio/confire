@@ -1,7 +1,6 @@
 package validate
 
 import (
-	goerrors "errors"
 	"fmt"
 	"reflect"
 	"strconv"
@@ -184,7 +183,7 @@ func asValidationError(err error, source string) errors.ValidationErrors {
 	out := make(errors.ValidationErrors, 0, 1)
 
 	target := &errors.InvalidConfig{}
-	if goerrors.As(err, &target) {
+	if errors.As(err, &target) {
 		return append(out, target)
 	}
 
