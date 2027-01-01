@@ -14,6 +14,8 @@ const (
 	tagRequired  = "required"
 	tagValidator = "validate"
 	tagIgnored   = "ignored"
+
+	methodValidate = "Validate"
 )
 
 type Validator interface {
@@ -32,6 +34,11 @@ type Validator interface {
 // whether it has a value or a pointer receiver. Pointer receivers require that spec is
 // a pointer to a struct. The Validate method of a zero-valued field that is required is
 // not called.
+//
+// A Validate method that is promoted from an embedded type is not called a second time
+// through the struct that embeds it, and is not called at all if the embedded field is
+// ignored. A struct that declares its own Validate method and embeds a validator has
+// both methods called.
 func Validate(spec any) (err error) {
 	var infos []Info
 	if infos, err = Gather(spec); err != nil {
@@ -72,7 +79,7 @@ func Gather(spec any) (infos []Info, err error) {
 	infos = make([]Info, 0, s.NumField()+1)
 
 	// If the spec implements the Validate method, add it to the infos
-	if validator, ok := ValidatorAs(s); ok && validator != nil {
+	if validator, ok := ValidatorAs(s); ok && validator != nil && !coveredByEmbedded(indirect(reflect.TypeOf(spec))) {
 		infos = append(infos, Info{Validate: validator})
 	}
 
@@ -141,7 +148,7 @@ func gatherFields(s *structs.Struct) (infos []Info, err error) {
 		}
 
 		// Check if the field is a validator
-		if validator := ValidatorFrom(field); validator != nil {
+		if validator := ValidatorFrom(field); validator != nil && !coveredByEmbedded(field.Type()) {
 			validators = append(validators, validator)
 		}
 
