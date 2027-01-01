@@ -12,8 +12,8 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"go.rtnl.ai/confire/assert"
 	"go.rtnl.ai/confire/usage"
+	"go.rtnl.ai/x/assert"
 )
 
 func TestUsageDefault(t *testing.T) {
@@ -86,7 +86,7 @@ func TestUnknownKey(t *testing.T) {
 	var s Specification
 	err := usage.Usagef("confire", &s, tabs, "{{.UnknownKey}}")
 	assert.Assert(t, err != nil, "expected an error")
-	assert.Equals(t, "template: confire:1:2: executing \"confire\" at <.UnknownKey>: can't evaluate field UnknownKey in type []env.Info", err.Error())
+	assert.Equal(t, "template: confire:1:2: executing \"confire\" at <.UnknownKey>: can't evaluate field UnknownKey in type []env.Info", err.Error())
 }
 
 func TestUsageBadFormat(t *testing.T) {

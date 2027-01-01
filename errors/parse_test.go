@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"go.rtnl.ai/confire/assert"
 	. "go.rtnl.ai/confire/errors"
+	"go.rtnl.ai/x/assert"
 )
 
 func TestParseError(t *testing.T) {
@@ -19,6 +19,6 @@ func TestParseError(t *testing.T) {
 	}
 
 	assert.Assert(t, err.Is(werr), "parse error should wrap an error")
-	assert.Equals(t, werr, err.Unwrap())
-	assert.Equals(t, "confire: could not parse field from source: converting \"value\" to type foo: something bad happened", err.Error())
+	assert.Equal(t, werr, err.Unwrap())
+	assert.Equal(t, "confire: could not parse field from source: converting \"value\" to type foo: something bad happened", err.Error())
 }

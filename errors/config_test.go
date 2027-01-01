@@ -4,32 +4,32 @@ import (
 	"errors"
 	"testing"
 
-	"go.rtnl.ai/confire/assert"
+	"go.rtnl.ai/x/assert"
 )
 
 func TestRequired(t *testing.T) {
 	err := Required("", "bind_addr")
-	assert.Equals(t, "invalid configuration: bind_addr is required but not set", err.Error())
+	assert.Equal(t, "invalid configuration: bind_addr is required but not set", err.Error())
 	assert.Assert(t, err.Is(ErrMissingRequired), "required should wrap a missing required field error")
-	assert.Equals(t, ErrMissingRequired, err.Unwrap())
+	assert.Equal(t, ErrMissingRequired, err.Unwrap())
 }
 
 func TestInvalid(t *testing.T) {
 	err := Invalid("", "mode", "invalid mode %q", "foo")
-	assert.Equals(t, "invalid configuration: mode invalid mode \"foo\"", err.Error())
-	assert.Equals(t, nil, err.Unwrap())
+	assert.Equal(t, "invalid configuration: mode invalid mode \"foo\"", err.Error())
+	assert.Equal(t, nil, err.Unwrap())
 }
 
 func TestParse(t *testing.T) {
 	err := Parse("", "bind_addr", errors.New("invalid bind address"))
-	assert.Equals(t, "invalid configuration: bind_addr could not parse value: invalid bind address", err.Error())
-	assert.Equals(t, errors.New("invalid bind address"), err.Unwrap())
+	assert.Equal(t, "invalid configuration: bind_addr could not parse value: invalid bind address", err.Error())
+	assert.Equal(t, errors.New("invalid bind address"), err.Unwrap())
 }
 
 func TestWrap(t *testing.T) {
 	err := Wrap("", "bind_addr", "invalid bind address %q", errors.New("invalid bind address"), "foo")
-	assert.Equals(t, "invalid configuration: bind_addr invalid bind address \"foo\"", err.Error())
-	assert.Equals(t, errors.New("invalid bind address"), err.Unwrap())
+	assert.Equal(t, "invalid configuration: bind_addr invalid bind address \"foo\"", err.Error())
+	assert.Equal(t, errors.New("invalid bind address"), err.Unwrap())
 }
 
 func TestInvalidConfig(t *testing.T) {
@@ -75,13 +75,13 @@ func TestInvalidConfig(t *testing.T) {
 
 	for _, tc := range testCases {
 		err := Wrap(tc.conf, tc.field, tc.issue, tc.err)
-		assert.Equals(t, tc.errstr, err.Error())
-		assert.Equals(t, tc.fieldstr, err.Field())
+		assert.Equal(t, tc.errstr, err.Error())
+		assert.Equal(t, tc.fieldstr, err.Field())
 		if tc.err != nil {
 			assert.Assert(t, err.Is(tc.err), "wrap should wrap the error")
-			assert.Equals(t, tc.err, err.Unwrap())
+			assert.Equal(t, tc.err, err.Unwrap())
 		} else {
-			assert.Equals(t, nil, err.Unwrap())
+			assert.Equal(t, nil, err.Unwrap())
 		}
 	}
 }

@@ -22,8 +22,18 @@
     },
     {
       "name": "GoErrArgsVars",
-      "pattern": "/\\b(?:[a-z](?:err|args)|(?:err|args)[a-z])\\b/gi",
-      "description": "Go variable names with a single character before or after err or args (e.g. perr, errc, nargs, argsv)"
+      "pattern": "/\\b(?:is)?(?:[a-z](?:err|errs|args)|(?:err|errs|args)[a-z])\\b/gi",
+      "description": "Go variable names with a single character before or after err or args with an optional is prefix (e.g. perr, errc, nargs, argsv, isverr, iscerr)"
+    },
+    {
+      "name": "GoSrcDstKindVars",
+      "pattern": "/\\b(?:[a-z](?:src|dst|kind)|(?:src|dst|kind)[a-z])\\b/gi",
+      "description": "Go variable names with a single character before or after src, dst or kind (e.g. srcf, dstf, skind, dkind)"
+    },
+    {
+      "name": "GitHubRepoPath",
+      "pattern": "/\\bgithub\\.com\\/[\\w.-]+\\/[\\w.-]+/gi",
+      "description": "GitHub repository path: github.com/{org}/{repo}"
     }
   ],
   "ignoreRegExpList": [
@@ -36,7 +46,14 @@
       "ignoreRegExpList": [
         "GoImportBlock",
         "GoImportLine",
-        "GoErrArgsVars"
+        "GoErrArgsVars",
+        "GoSrcDstKindVars"
+      ]
+    },
+    {
+      "languageId": "markdown",
+      "ignoreRegExpList": [
+        "GitHubRepoPath"
       ]
     }
   ],
@@ -54,16 +71,27 @@
     "subpackages",
     "subtest",
     "subtests",
+    "testdata",
+    "unmarshal",
+    "unsettable",
     "valuedness",
     "werebear",
     "whoopsie"
   ],
   "ignoreWords": [
     "authurl",
+    "acks",
     "envconfig",
+    "Errorf",
+    "errstr",
+    "fatih",
+    "fieldstr",
     "fuzzybydefault",
+    "iface",
+    "kelseyhightower",
     "myapp",
     "notthenameofanactualvalidatorbecausethisshouldnotbeone",
+    "strs",
     "tmpl",
     "Usagef",
     "Usaget",

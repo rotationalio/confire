@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"go.rtnl.ai/confire/assert"
 	"go.rtnl.ai/confire/errors"
 	"go.rtnl.ai/confire/validate"
+	"go.rtnl.ai/x/assert"
 )
 
 func TestValidator(t *testing.T) {
@@ -226,7 +226,7 @@ func TestUnknownValidator(t *testing.T) {
 
 	err := validate.Validate(&Specification{})
 	assert.Assert(t, err != nil, "expected an error to have occurred")
-	assert.Equals(t, "unknown validator \"notthenameofanactualvalidatorbecausethisshouldnotbeone\"", err.Error())
+	assert.Equal(t, "unknown validator \"notthenameofanactualvalidatorbecausethisshouldnotbeone\"", err.Error())
 }
 
 type Nested struct {
