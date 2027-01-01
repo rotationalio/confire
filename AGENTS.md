@@ -22,6 +22,7 @@ Confire (`go.rtnl.ai/confire`) is a configuration management library for service
 ## Commands
 
 - Test all: `go test -race ./...`
+- Benchmarks: `go test -run '^$' -bench . ./...` (compare runs of `-count 10` with `benchstat`)
 - Lint & format: `staticcheck ./...` and `gofmt -s -w .`
 - Build: `go build ./...`
 - Tidy modules: `go mod tidy`

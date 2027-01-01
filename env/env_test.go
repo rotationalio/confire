@@ -47,8 +47,8 @@ type Specification struct {
 	DecodeStruct HonorDecodeInStruct `envconfig:"honor"`
 	Datetime     time.Time
 	MapField     map[string]string
-	UrlValue     CustomURL
-	UrlPointer   *CustomURL
+	URLValue     CustomURL
+	URLPointer   *CustomURL
 }
 
 type Embedded struct {
@@ -171,8 +171,8 @@ func TestProcess(t *testing.T) {
 	u, err := url.Parse("https://rotational.io/blog/")
 	assert.Ok(t, err)
 
-	assert.Equal(t, *u, *s.UrlValue.Value)
-	assert.Equal(t, *u, *s.UrlPointer.Value)
+	assert.Equal(t, *u, *s.URLValue.Value)
+	assert.Equal(t, *u, *s.URLPointer.Value)
 }
 
 func TestCustomValueFields(t *testing.T) {
@@ -236,9 +236,12 @@ func BenchmarkGather(b *testing.B) {
 	b.Cleanup(cleanupEnv())
 	setEnv()
 
-	for i := 0; i < b.N; i++ {
+	b.ReportAllocs()
+	for b.Loop() {
 		var s Specification
-		Gather(testPrefix, &s)
+		if _, err := Gather(testPrefix, &s); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
 
