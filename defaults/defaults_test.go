@@ -1,6 +1,7 @@
 package defaults_test
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -101,4 +102,56 @@ func TestDefaults(t *testing.T) {
 	assert.Equal(t, "", spec.NoDefaultNested.PropertyB)
 	assert.Equal(t, time.Duration(0), spec.NoDefaultDuration)
 
+}
+
+type Node struct {
+	Name string `default:"node"`
+	Next *Node
+}
+
+type Parent struct {
+	Child *Child
+}
+
+type Child struct {
+	Parent *Parent
+}
+
+func TestRecursiveType(t *testing.T) {
+	testCases := []struct {
+		name  string
+		spec  any
+		field string
+	}{
+		{"pointer to itself", &Node{}, "Next"},
+		{"through another struct", &struct{ Root Parent }{}, "Root.Child.Parent"},
+		{"pointer that is set", &Node{Next: &Node{}}, "Next"},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			err := defaults.Process(tc.spec)
+			assert.ErrorIs(t, err, errors.ErrRecursiveType, "expected a recursive type error")
+			assert.True(t, strings.Contains(err.Error(), tc.field+" has type"), "expected the error to name the field, got %q", err)
+		})
+	}
+}
+
+// Nil pointers to structs are allocated even if the struct has no defaults.
+func TestNilStructPointers(t *testing.T) {
+	type Empty struct{ Name string }
+
+	spec := struct {
+		Empty  *Empty
+		Nested *struct{ Empty *Empty }
+		Number *int
+		Double **Empty
+	}{}
+
+	err := defaults.Process(&spec)
+	assert.Ok(t, err)
+	assert.True(t, spec.Empty != nil, "expected the struct pointer to be allocated")
+	assert.True(t, spec.Nested != nil && spec.Nested.Empty != nil, "expected nested struct pointers to be allocated")
+	assert.True(t, spec.Number == nil, "expected a pointer to a non-struct to stay nil")
+	assert.True(t, spec.Double == nil, "expected a pointer to a pointer to stay nil")
 }

@@ -6,10 +6,11 @@ that environment variables from the confire env package are parsed.
 package defaults
 
 import (
-	"reflect"
+	"iter"
 
 	"go.rtnl.ai/confire/errors"
 	"go.rtnl.ai/confire/internal/structs"
+	"go.rtnl.ai/confire/internal/walk"
 	"go.rtnl.ai/confire/parse"
 )
 
@@ -20,60 +21,51 @@ const tagDefault = "default"
 // variables. Most types are parsed using the strconv package (time.Duration is handled
 // specially). If the type implements Decoder, Setter, TextUnmarshaler, or
 // BinaryUnmarshaler, then those decoders are used to parse the default value.
-func Process(spec interface{}) (err error) {
+//
+// Nil pointers to structs are allocated. A struct type that contains a pointer to
+// itself is not supported and returns errors.ErrRecursiveType.
+func Process(spec any) (err error) {
 	var s *structs.Struct
-	if s, err = structs.New(spec); err != nil {
+	if s, err = structs.New(spec); err != nil || !s.IsPointer() {
 		return errors.ErrInvalidSpecification
 	}
 
-	if !s.IsPointer() {
-		return errors.ErrInvalidSpecification
-	}
+	return process(walk.Fields(spec))
+}
 
-	for _, field := range s.Fields() {
-		// Skip any fields that cannot be set.
-		if !field.CanSet() {
-			continue
+// process sets the default values of the fields and of the fields of nested structs.
+func process(fields iter.Seq2[*walk.Item, error]) (err error) {
+	for item, werr := range fields {
+		if werr != nil {
+			return werr
 		}
 
-		// Handle pointers if necessary
-		for field.Kind() == reflect.Ptr {
-			if field.IsNil() {
-				if field.TypeKind() != reflect.Struct {
-					// nil pointer to a non-struct: leave it alone.
-					break
-				}
-
-				// nil pointer to a struct: create a zero-instance
-				if err = field.Init(); err != nil {
-					panic(err)
-				}
-			}
-			field = field.Elem()
+		// Nil pointers to structs are allocated, whether or not a default is set.
+		if err = item.Attach(); err != nil {
+			return err
 		}
 
-		// Check if this field has a default value
-		if value := field.Tag(tagDefault); value != "" {
-			if err = parse.ParseField(value, field); err != nil {
-				return err
-			}
-		} else if field.Kind() == reflect.Struct {
-			if err = Process(field.Pointer()); err != nil {
-				return err
-			}
+		// A default value sets the whole field, otherwise look for nested defaults.
+		if value := item.Field.Tag(tagDefault); value != "" {
+			err = parse.ParseField(value, item.Field)
+		} else {
+			err = process(item.Fields())
 		}
 
+		if err != nil {
+			return err
+		}
 	}
 
 	return nil
 }
 
 // MustProcess is the same as Process but panics if an error occurs
-func MustProcess(spec interface{}) {
+func MustProcess(spec any) {
 	if err := Process(spec); err != nil {
 		panic(err)
 	}
 }
 
 // SetDefaults is an alias of Process
-var SetDefaults func(spec interface{}) error = Process
+var SetDefaults func(spec any) error = Process
