@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"go.rtnl.ai/confire/errors"
-	"go.rtnl.ai/confire/structs"
+	"go.rtnl.ai/confire/internal/structs"
 )
 
 const (

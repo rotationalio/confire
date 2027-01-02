@@ -14,7 +14,8 @@ Confire (`go.rtnl.ai/confire`) is a configuration management library for service
 - `env/`: sets fields from environment variables (ported from `kelseyhightower/envconfig`). `Gather` computes the variable names.
 - `validate/`: `required` and `validate` tags and the `Validator` interface.
 - `parse/`: converts strings into field types; defines `Decoder` and `Setter`. Used by `defaults` and `env`.
-- `structs/`: reflection helpers (adapted from `fatih/structs`).
+- `internal/structs/`: reflection helpers (adapted from `fatih/structs`).
+- `structs/`: deprecated aliases of `internal/structs`. Do not import it in this module.
 - `usage/`: prints the environment variables a config accepts. Golden files are in `usage/testdata/`.
 - `merge/`: experimental merging of non-zero values from one struct into another.
 - `contest/`: exported helpers for setting, clearing and asserting environment variables in tests.

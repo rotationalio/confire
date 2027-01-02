@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"go.rtnl.ai/confire/structs"
+	"go.rtnl.ai/confire/internal/structs"
 	"go.rtnl.ai/x/assert"
 )
 

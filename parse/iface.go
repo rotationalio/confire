@@ -4,7 +4,7 @@ import (
 	"encoding"
 	"reflect"
 
-	"go.rtnl.ai/confire/structs"
+	"go.rtnl.ai/confire/internal/structs"
 )
 
 // Decoder has the same semantics as Setter, but takes higher precedence.
