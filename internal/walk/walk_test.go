@@ -72,13 +72,13 @@ func paths(t *testing.T, fields iter.Seq2[*walk.Item, error], parentsFirst bool)
 	for item, err := range fields {
 		assert.Ok(t, err, "the walk should not fail")
 		if parentsFirst {
-			out = append(out, item.Path)
+			out = append(out, item.Path())
 		}
 
 		out = append(out, paths(t, item.Fields(), parentsFirst)...)
 
 		if !parentsFirst {
-			out = append(out, item.Path)
+			out = append(out, item.Path())
 		}
 	}
 	return out
@@ -89,7 +89,7 @@ func find(t *testing.T, fields iter.Seq2[*walk.Item, error], path string) *walk.
 	t.Helper()
 	for item, err := range fields {
 		assert.Ok(t, err, "the walk should not fail")
-		if item.Path == path {
+		if item.Path() == path {
 			return item
 		}
 
@@ -225,8 +225,8 @@ func TestItem(t *testing.T) {
 	value := find(t, walk.Fields(tree), "Branch.Leaf.Value")
 	assert.Equal(t, "Value", value.Field.Name(), "the item should have the field")
 	assert.Equal(t, "leaf value", value.Field.Tag("desc"), "the field should have its tags")
-	assert.Equal(t, "Branch.Leaf", value.Parent.Path, "the item should have its parent")
-	assert.Equal(t, "Branch", value.Parent.Parent.Path, "the parents should lead to the root")
+	assert.Equal(t, "Branch.Leaf", value.Parent.Path(), "the item should have its parent")
+	assert.Equal(t, "Branch", value.Parent.Parent.Path(), "the parents should lead to the root")
 	assert.Assert(t, value.Parent.Parent.Parent == nil, "fields of the spec have no parent")
 
 	assert.Assert(t, find(t, walk.Fields(tree), "Embedded").IsEmbedded(), "the struct is embedded")
@@ -245,8 +245,8 @@ func TestItem(t *testing.T) {
 func TestStop(t *testing.T) {
 	var visited []string
 	for item := range walk.Fields(newTree()) {
-		visited = append(visited, item.Path)
-		if item.Path == "Name" {
+		visited = append(visited, item.Path())
+		if item.Path() == "Name" {
 			break
 		}
 	}
@@ -255,7 +255,7 @@ func TestStop(t *testing.T) {
 	visited = nil
 	branch := find(t, walk.Fields(newTree()), "Branch")
 	for item := range branch.Fields() {
-		visited = append(visited, item.Path)
+		visited = append(visited, item.Path())
 		break
 	}
 	assert.Equal(t, []string{"Branch.Leaf"}, visited, "the walk of a nested struct should stop")
@@ -359,7 +359,7 @@ func TestRecursiveType(t *testing.T) {
 		var visited []string
 		for item, err := range walk.Fields(&Node{}) {
 			assert.Ok(t, err, "there is no error until the recursive struct is walked")
-			visited = append(visited, item.Path)
+			visited = append(visited, item.Path())
 		}
 		assert.Equal(t, []string{"Name", "Next"}, visited, "the recursive field should be yielded")
 	})
