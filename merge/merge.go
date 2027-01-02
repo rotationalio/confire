@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"reflect"
 
-	"go.rtnl.ai/confire/structs"
+	"go.rtnl.ai/confire/internal/structs"
 )
 
 // Merge updates the destination struct in-place with non-zero values from the source.

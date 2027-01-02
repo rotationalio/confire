@@ -15,11 +15,7 @@ func getFields(v reflect.Value) (fields []*Field) {
 	t := v.Type()
 	for i := 0; i < t.NumField(); i++ {
 		f := t.Field(i)
-		field := &Field{
-			field: f,
-			value: v.FieldByName(f.Name),
-		}
-		fields = append(fields, field)
+		fields = append(fields, NewField(f, v.FieldByName(f.Name)))
 	}
 
 	return fields
@@ -30,6 +26,11 @@ func getFields(v reflect.Value) (fields []*Field) {
 type Field struct {
 	value reflect.Value
 	field reflect.StructField
+}
+
+// NewField returns the Field for a struct field and its value.
+func NewField(field reflect.StructField, value reflect.Value) *Field {
+	return &Field{field: field, value: value}
 }
 
 // Tag returns the value associated with the key in the tag string. If there is no such

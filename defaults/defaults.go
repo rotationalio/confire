@@ -9,8 +9,8 @@ import (
 	"reflect"
 
 	"go.rtnl.ai/confire/errors"
+	"go.rtnl.ai/confire/internal/structs"
 	"go.rtnl.ai/confire/parse"
-	"go.rtnl.ai/confire/structs"
 )
 
 const tagDefault = "default"

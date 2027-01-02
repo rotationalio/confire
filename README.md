@@ -541,6 +541,8 @@ func (ll *LogLevel) Set(v string) error {
 
 ## Structs
 
+**Deprecated:** the `structs` package will be removed in v2. Existing code keeps working, but use the `reflect` package in new code.
+
 This package makes use of reflection and you might want to use it's reflection in your code as well. We've ported and adapted the `github.com/fatih/structs` package into the confire library to make this a bit simpler. Please see the code documentation for more detail about the available methods. The basic way to loop through all the fields of a struct is as follows:
 
 ```go

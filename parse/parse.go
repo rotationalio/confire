@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"go.rtnl.ai/confire/errors"
-	"go.rtnl.ai/confire/structs"
+	"go.rtnl.ai/confire/internal/structs"
 )
 
 func Parse(value string, field reflect.Value) error {
