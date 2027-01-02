@@ -5,10 +5,12 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
 	. "go.rtnl.ai/confire/env"
+	"go.rtnl.ai/confire/errors"
 	"go.rtnl.ai/x/assert"
 )
 
@@ -243,6 +245,72 @@ func BenchmarkGather(b *testing.B) {
 			b.Fatal(err)
 		}
 	}
+}
+
+type Node struct {
+	Name string
+	Next *Node
+}
+
+type Parent struct {
+	Child *Child
+}
+
+type Child struct {
+	Parent *Parent
+}
+
+func TestRecursiveType(t *testing.T) {
+	testCases := []struct {
+		name  string
+		spec  any
+		field string
+	}{
+		{"pointer to itself", &Node{}, "Next"},
+		{"through another struct", &struct{ Root Parent }{}, "Root.Child.Parent"},
+		{"pointer that is set", &Node{Next: &Node{}}, "Next"},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := Gather(testPrefix, tc.spec)
+			assert.ErrorIs(t, err, errors.ErrRecursiveType, "expected a recursive type error")
+			assert.True(t, strings.Contains(err.Error(), tc.field+" has type"), "expected the error to name the field, got %q", err)
+
+			err = Process(testPrefix, tc.spec)
+			assert.ErrorIs(t, err, errors.ErrRecursiveType, "expected Process to return the error from Gather")
+		})
+	}
+
+	t.Run("ignored", func(t *testing.T) {
+		spec := struct {
+			Name string
+			Next *Node `ignored:"true"`
+		}{}
+
+		infos, err := Gather(testPrefix, &spec)
+		assert.Ok(t, err, "expected an ignored field not to be walked")
+		assert.Equal(t, 1, len(infos), "expected only the field that is not ignored")
+	})
+}
+
+// Callers can set values through Info.Field, so nil struct pointers are allocated.
+func TestGatherNilStructPointers(t *testing.T) {
+	type Database struct{ URL string }
+
+	spec := struct {
+		Database *Database
+		Ignored  *Database `ignored:"true"`
+	}{}
+
+	infos, err := Gather(testPrefix, &spec)
+	assert.Ok(t, err)
+	assert.True(t, spec.Database != nil, "expected the struct pointer to be allocated")
+	assert.True(t, spec.Ignored == nil, "expected an ignored pointer to stay nil")
+	assert.Equal(t, 1, len(infos), "expected the fields of the struct in place of the struct")
+
+	assert.Ok(t, infos[0].Field.Set("postgres://localhost"))
+	assert.Equal(t, "postgres://localhost", spec.Database.URL, "expected the field to be part of the config")
 }
 
 // Returns the current environment for the specified keys, or if no keys are specified

@@ -8,6 +8,7 @@ package env
 
 import (
 	"fmt"
+	"iter"
 	"os"
 	"reflect"
 	"regexp"
@@ -16,6 +17,7 @@ import (
 
 	"go.rtnl.ai/confire/errors"
 	"go.rtnl.ai/confire/internal/structs"
+	"go.rtnl.ai/confire/internal/walk"
 	"go.rtnl.ai/confire/parse"
 )
 
@@ -73,37 +75,38 @@ type Info struct {
 var gatherRegexp = regexp.MustCompile("([^A-Z]+|[A-Z]+[^A-Z]+|[A-Z]+)")
 var acronymRegexp = regexp.MustCompile("([A-Z]+)([A-Z][^A-Z]+)")
 
-func Gather(prefix string, spec interface{}) (infos []Info, err error) {
+// Gather returns the information needed to set each field of spec, which must be a
+// pointer to a struct, from the environment. The fields of a nested struct are listed
+// in place of the struct unless it can decode itself, and ignored fields are left out.
+//
+// Nil pointers to structs are allocated, so that values can be set through Info.Field.
+// A struct type that contains a pointer to itself is not supported and returns
+// errors.ErrRecursiveType.
+func Gather(prefix string, spec any) (infos []Info, err error) {
 	var s *structs.Struct
-	if s, err = structs.New(spec); err != nil {
+	if s, err = structs.New(spec); err != nil || !s.IsPointer() {
 		return nil, errors.ErrInvalidSpecification
 	}
 
-	if !s.IsPointer() {
-		return nil, errors.ErrInvalidSpecification
-	}
+	return gather(prefix, walk.Fields(spec), make([]Info, 0, s.NumField()))
+}
 
-	infos = make([]Info, 0, s.NumField())
-	for _, field := range s.Fields() {
-		// Skip any ignored fields or fields that cannot be set.
-		if !field.CanSet() || isTrue(field.Tag(tagIgnored)) {
+// gather appends the information of the fields and of the fields of nested structs to
+// infos, using the prefix for the keys of the fields.
+func gather(prefix string, fields iter.Seq2[*walk.Item, error], infos []Info) (_ []Info, err error) {
+	for item, werr := range fields {
+		if werr != nil {
+			return nil, werr
+		}
+
+		// Skip any ignored fields, without allocating them.
+		field := item.Field
+		if isTrue(field.Tag(tagIgnored)) {
 			continue
 		}
 
-		// Handle pointers if necessary
-		for field.Kind() == reflect.Ptr {
-			if field.IsNil() {
-				if field.TypeKind() != reflect.Struct {
-					// nil pointer to a non-struct: leave it alone.
-					break
-				}
-
-				// nil pointer to a struct: create a zero-instance
-				if err = field.Init(); err != nil {
-					panic(err)
-				}
-			}
-			field = field.Elem()
+		if err = item.Attach(); err != nil {
+			return nil, err
 		}
 
 		// Capture information about the config variable
@@ -141,27 +144,21 @@ func Gather(prefix string, spec interface{}) (infos []Info, err error) {
 		}
 
 		info.Key = strings.ToUpper(info.Key)
-		infos = append(infos, info)
 
-		if field.Kind() == reflect.Struct {
-			// honor Decode interfaces if present
-			if !parse.IsDecodable(field) {
-				innerPrefix := prefix
-				if !field.IsEmbedded() {
-					innerPrefix = info.Key
-				}
-
-				embeddedPtr := field.Pointer()
-				embeddedInfos, err := Gather(innerPrefix, embeddedPtr)
-				if err != nil {
-					return nil, err
-				}
-
-				infos = append(infos[:len(infos)-1], embeddedInfos...)
-				continue
+		// The fields of a nested struct replace it, unless it can decode itself.
+		if field.Kind() == reflect.Struct && !parse.IsDecodable(field) {
+			innerPrefix := prefix
+			if !item.IsEmbedded() {
+				innerPrefix = info.Key
 			}
+
+			if infos, err = gather(innerPrefix, item.Fields(), infos); err != nil {
+				return nil, err
+			}
+			continue
 		}
 
+		infos = append(infos, info)
 	}
 
 	return infos, nil
