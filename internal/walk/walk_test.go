@@ -124,13 +124,98 @@ func TestFields(t *testing.T) {
 
 	t.Run("nil pointers", func(t *testing.T) {
 		tree := &Tree{}
-		for _, path := range []string{"EmbeddedPointer", "Pointer", "Double", "Number"} {
+		expected := []string{
+			"Embedded", "Embedded.Promoted",
+			"EmbeddedPointer", "EmbeddedPointer.Indirect",
+			"Name",
+			"Branch", "Branch.Leaf", "Branch.Leaf.Value", "Branch.Count",
+			"Pointer", "Pointer.Value",
+			"Double",
+			"Number",
+		}
+		assert.Equal(t, expected, paths(t, walk.Fields(tree), true), "the fields of nil struct pointers should be walked")
+
+		for _, path := range []string{"EmbeddedPointer", "Pointer"} {
+			assert.Equal(t, reflect.Struct, find(t, walk.Fields(tree), path).Field.Kind(), "a nil struct pointer should be followed")
+		}
+
+		for _, path := range []string{"Double", "Number"} {
 			item := find(t, walk.Fields(tree), path)
-			assert.Equal(t, reflect.Pointer, item.Field.Kind(), "a nil pointer should not be followed")
-			assert.Assert(t, item.Field.IsNil(), "a nil pointer should be yielded as it is")
-			assert.Equal(t, 0, len(paths(t, item.Fields(), true)), "a nil pointer has no fields")
+			assert.Equal(t, reflect.Pointer, item.Field.Kind(), "other nil pointers should not be followed")
+			assert.Assert(t, item.Field.IsNil(), "the pointer should be yielded as it is")
 		}
 		assert.Equal(t, &Tree{}, tree, "walking should not change the struct")
+	})
+}
+
+type Inner struct {
+	Value string
+	Other string
+}
+
+type Middle struct {
+	Inner   *Inner
+	Sibling *Inner
+}
+
+type Outer struct {
+	Middle *Middle
+	Number *int
+}
+
+func TestAttach(t *testing.T) {
+	t.Run("chain", func(t *testing.T) {
+		outer := &Outer{}
+		value := find(t, walk.Fields(outer), "Middle.Inner.Value")
+		assert.Ok(t, value.Field.Set("value"), "a field of a new struct should be settable")
+		assert.Assert(t, outer.Middle == nil, "setting a field should not attach the struct")
+
+		assert.Ok(t, value.Attach(), "the struct should be attached")
+		expected := &Outer{Middle: &Middle{Inner: &Inner{Value: "value"}}}
+		assert.Equal(t, expected, outer, "only the pointers that lead to the item should be set")
+
+		assert.Ok(t, value.Attach(), "attaching again should do nothing")
+		assert.Equal(t, expected, outer, "attaching again should not change the struct")
+	})
+
+	t.Run("fields of the same struct", func(t *testing.T) {
+		outer := &Outer{}
+		inner := find(t, walk.Fields(outer), "Middle.Inner")
+		for item, err := range inner.Fields() {
+			assert.Ok(t, err, "the walk should not fail")
+			assert.Ok(t, item.Field.Set(item.Field.Name()), "the field should be settable")
+			assert.Ok(t, item.Attach(), "the struct should be attached")
+		}
+		assert.Equal(t, &Inner{Value: "Value", Other: "Other"}, outer.Middle.Inner, "the fields should share the struct")
+	})
+
+	t.Run("pointer item", func(t *testing.T) {
+		outer := &Outer{}
+		assert.Ok(t, find(t, walk.Fields(outer), "Middle").Attach(), "the struct should be attached")
+		assert.Equal(t, &Outer{Middle: &Middle{}}, outer, "the pointers in the struct should stay nil")
+	})
+
+	t.Run("nothing to attach", func(t *testing.T) {
+		outer := &Outer{}
+		assert.Ok(t, find(t, walk.Fields(outer), "Number").Attach(), "there is no struct pointer")
+		assert.Equal(t, &Outer{}, outer, "the struct should not change")
+	})
+
+	t.Run("embedded", func(t *testing.T) {
+		tree := &Tree{}
+		assert.Ok(t, find(t, walk.Fields(tree), "EmbeddedPointer.Indirect").Attach(), "the struct should be attached")
+		assert.Equal(t, &Tree{EmbeddedPointer: &EmbeddedPointer{}}, tree, "the embedded pointer should be set")
+	})
+
+	t.Run("struct value", func(t *testing.T) {
+		value := find(t, walk.Fields(Outer{}), "Middle.Inner.Value")
+		assert.ErrorIs(t, value.Attach(), errors.ErrNotSettable, "a struct value cannot be changed")
+	})
+
+	t.Run("pointer in a struct value", func(t *testing.T) {
+		outer := Outer{Middle: &Middle{}}
+		assert.Ok(t, find(t, walk.Fields(outer), "Middle.Inner").Attach(), "a field reached through a pointer is settable")
+		assert.Assert(t, outer.Middle.Inner != nil, "the pointer should be set")
 	})
 }
 
