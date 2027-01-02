@@ -116,8 +116,10 @@ func gatherFields(fields iter.Seq2[*walk.Item, error], infos []Info) (_ []Info, 
 		}
 
 		// Gather the validators for the nested fields before that of the struct
-		if infos, err = gatherFields(item.Fields(), infos); err != nil {
-			return nil, err
+		if field.Kind() == reflect.Struct {
+			if infos, err = gatherFields(item.Fields(), infos); err != nil {
+				return nil, err
+			}
 		}
 
 		// Chain validators together if necessary
@@ -181,6 +183,11 @@ func ValidatorAs(s *structs.Struct) (Validator, bool) {
 }
 
 func isTrue(s string) bool {
+	// Most tags are not set, and parsing an empty string allocates an error.
+	if s == "" {
+		return false
+	}
+
 	b, _ := strconv.ParseBool(s)
 	return b
 }

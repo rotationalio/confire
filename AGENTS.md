@@ -50,7 +50,7 @@ Confire (`go.rtnl.ai/confire`) is a configuration management library for service
 
 - `confire.Process` runs defaults, then environment, then validation. Each stage can also be used on its own.
 - Struct tags: `default`, `env` (or `envconfig`), `split_words`, `required`, `validate`, `ignored`, `desc`. Document a new or changed tag in `README.md`.
-- `defaults`, `env.Gather` and `validate.Gather` each walk the struct separately (nil pointers, nested and embedded structs). When changing traversal, check all three.
+- `defaults`, `env.Gather` and `validate.Gather` traverse structs with `internal/walk`, which handles nil pointers, nested and embedded structs, and recursive types. Change traversal there; each caller only decides which fields to skip, attach and descend into.
 - `parse` tries `Decoder`, `Setter`, `encoding.TextUnmarshaler` and `encoding.BinaryUnmarshaler`, in that order, before parsing by kind.
 - This is a public library: treat changes to exported identifiers, tags, environment variable names and error types as breaking changes.
 - Update `README.md` when public behavior changes.

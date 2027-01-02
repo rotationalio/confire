@@ -7,6 +7,7 @@ package defaults
 
 import (
 	"iter"
+	"reflect"
 
 	"go.rtnl.ai/confire/errors"
 	"go.rtnl.ai/confire/internal/structs"
@@ -48,7 +49,7 @@ func process(fields iter.Seq2[*walk.Item, error]) (err error) {
 		// A default value sets the whole field, otherwise look for nested defaults.
 		if value := item.Field.Tag(tagDefault); value != "" {
 			err = parse.ParseField(value, item.Field)
-		} else {
+		} else if item.Field.Kind() == reflect.Struct {
 			err = process(item.Fields())
 		}
 

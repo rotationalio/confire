@@ -42,13 +42,12 @@ type Item struct {
 	// Other nil pointers are not followed.
 	Field *structs.Field
 
-	// Path is the names of the fields that lead to this one and its own name, joined
-	// by dots, such as "Database.URL". Embedded structs are named by their type.
-	Path string
-
 	// Parent is the item of the struct that has this field, or nil if the field
 	// belongs to the struct being walked.
 	Parent *Item
+
+	// field is what Field points to, so that both are a single allocation.
+	field structs.Field
 
 	// owner is the type of the struct that has this field.
 	owner reflect.Type
@@ -97,7 +96,7 @@ func (i *Item) Fields() iter.Seq2[*Item, error] {
 		}
 
 		if i.isRecursive(value.Type()) {
-			yield(nil, errors.Fmt("%w: %s has type %s", errors.ErrRecursiveType, i.Path, value.Type()))
+			yield(nil, errors.Fmt("%w: %s has type %s", errors.ErrRecursiveType, i.Path(), value.Type()))
 			return
 		}
 
@@ -114,6 +113,15 @@ func (i *Item) isRecursive(t reflect.Type) bool {
 		}
 	}
 	return false
+}
+
+// Path is the names of the fields that lead to this one and its own name, joined by
+// dots, such as "Database.URL". Embedded structs are named by their type.
+func (i *Item) Path() string {
+	if i.Parent == nil {
+		return i.Field.Name()
+	}
+	return i.Parent.Path() + "." + i.Field.Name()
 }
 
 // IsEmbedded returns true if the item is an embedded field.
@@ -150,10 +158,7 @@ func walk(value reflect.Value, parent *Item, yield func(*Item, error) bool) {
 			continue
 		}
 
-		item := &Item{Path: sf.Name, Parent: parent, owner: value.Type()}
-		if parent != nil {
-			item.Path = parent.Path + "." + sf.Name
-		}
+		item := &Item{Parent: parent, owner: value.Type()}
 
 		for fv.Kind() == reflect.Pointer {
 			if fv.IsNil() {
@@ -167,7 +172,8 @@ func walk(value reflect.Value, parent *Item, yield func(*Item, error) bool) {
 			}
 			fv = fv.Elem()
 		}
-		item.Field = structs.NewField(sf, fv)
+		item.field = *structs.NewField(sf, fv)
+		item.Field = &item.field
 
 		if !yield(item, nil) {
 			return

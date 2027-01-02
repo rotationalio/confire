@@ -165,6 +165,11 @@ func gather(prefix string, fields iter.Seq2[*walk.Item, error], infos []Info) (_
 }
 
 func isTrue(s string) bool {
+	// Most tags are not set, and parsing an empty string allocates an error.
+	if s == "" {
+		return false
+	}
+
 	b, _ := strconv.ParseBool(s)
 	return b
 }

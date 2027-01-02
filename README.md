@@ -126,6 +126,8 @@ Currently confire supports parsing these struct field types:
 
 Note that `time.Time` is also supported because it implements `encoding.TextUnmarshaler`.
 
+Nested structs and pointers to structs are supported, and nil pointers to structs are allocated. Self-referencing structs are not supported: a struct type that contains a pointer to itself, directly or through other structs, such as `type Node struct{ Next *Node }`, returns an error that names the field.
+
 ## Defaults
 
 The confire `defaults` package can be used to populate a struct from default values.
@@ -561,8 +563,6 @@ func main() {
 	}
 }
 ```
-
-Obviously this example is missing a lot of detail, but you can refer to the code in the `defaults`, `validate`, and `env` package to see how they iterate through the fields in a `struct` and fetch tags and perform both read-only and modifying operations.
 
 ## Merging and Patching
 
