@@ -2,12 +2,14 @@ package validate
 
 import (
 	"fmt"
+	"iter"
 	"reflect"
 	"strconv"
 	"strings"
 
 	"go.rtnl.ai/confire/errors"
 	"go.rtnl.ai/confire/internal/structs"
+	"go.rtnl.ai/confire/internal/walk"
 )
 
 const (
@@ -68,7 +70,12 @@ func Validate(spec any) (err error) {
 
 // Gather returns the validators of the spec and of its fields, including the fields of
 // nested structs, in the order that Validate applies them. The validator of the spec
-// itself comes first and has a nil Field. Nil pointers to structs are allocated.
+// itself comes first and has a nil Field.
+//
+// Nil pointers to structs are allocated. One in a spec that is passed by value cannot
+// be set, so the fields of a new struct are validated and the pointer is left nil. A
+// struct type that contains a pointer to itself is not supported and returns
+// errors.ErrRecursiveType.
 func Gather(spec any) (infos []Info, err error) {
 	var s *structs.Struct
 	if s, err = structs.New(spec); err != nil {
@@ -83,60 +90,34 @@ func Gather(spec any) (infos []Info, err error) {
 		infos = append(infos, Info{Validate: validator})
 	}
 
-	var fields []Info
-	if fields, err = gatherFields(s); err != nil {
-		return nil, err
-	}
-
-	return append(infos, fields...), nil
+	return gatherFields(walk.Fields(spec), infos)
 }
 
-// gatherFields returns the validators of the fields of s. It does not include the
-// validator of s: for a nested struct that is collected by the field that holds it, so
-// that it is only called once and its errors are reported with the field name.
-func gatherFields(s *structs.Struct) (infos []Info, err error) {
-	infos = make([]Info, 0, s.NumField())
-
-	// Find validators for the fields
-	for _, field := range s.Fields() {
-		// If the field is unexported, skip the field
-		if !field.IsExported() {
-			continue
+// gatherFields appends the validators of the fields, including the fields of nested
+// structs, to infos. The validator of a nested struct is collected by the field that
+// holds it, so that it is only called once and its errors are reported with the field
+// name.
+func gatherFields(fields iter.Seq2[*walk.Item, error], infos []Info) (_ []Info, err error) {
+	for item, werr := range fields {
+		if werr != nil {
+			return nil, werr
 		}
 
 		// If the ignored tag is set or the validator is set to ignored, skip the field
+		field := item.Field
 		if isTrue(field.Tag(tagIgnored)) || ignoreValidation(field.Tag(tagValidator)) {
 			continue
 		}
 
-		// Handle pointers if necessary
-		for field.Kind() == reflect.Pointer {
-			if field.IsNil() {
-				if field.TypeKind() != reflect.Struct {
-					// nil pointer to a non-struct: leave it alone.
-					break
-				}
-
-				// nil pointer to a struct: create a zero-instance
-				if err = field.Init(); err != nil {
-					panic(fmt.Errorf("could not create zero instance: %w", err))
-				}
-			}
-			field = field.Elem()
+		// A pointer in a spec that is passed by value cannot be set, in which case
+		// the new struct is validated without being attached.
+		if err = item.Attach(); err != nil && !errors.Is(err, errors.ErrNotSettable) {
+			return nil, err
 		}
 
-		// If this is a struct then gather validators for the nested fields
-		if field.Kind() == reflect.Struct {
-			var nested *structs.Struct
-			if nested, err = structs.New(field.Pointer()); err != nil {
-				return nil, errors.ErrInvalidSpecification
-			}
-
-			var subinfos []Info
-			if subinfos, err = gatherFields(nested); err != nil {
-				return nil, err
-			}
-			infos = append(infos, subinfos...)
+		// Gather the validators for the nested fields before that of the struct
+		if infos, err = gatherFields(item.Fields(), infos); err != nil {
+			return nil, err
 		}
 
 		// Chain validators together if necessary
