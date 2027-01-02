@@ -12,6 +12,7 @@ var (
 	ErrNotExported          = errors.New("field is not exported")
 	ErrNotSettable          = errors.New("field is not settable")
 	ErrMissingRequired      = errors.New("required field is zero valued")
+	ErrRecursiveType        = errors.New("struct type contains a pointer to itself")
 )
 
 // Reduce namespacing conflicts by adding error functions from the errors package.

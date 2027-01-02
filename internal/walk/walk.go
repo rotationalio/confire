@@ -19,6 +19,10 @@ A nil pointer to a struct does not hide the fields of that struct: the walker
 allocates a new value for it and walks that. The new value is not part of the config
 until the caller asks for it with Item.Attach, so that walking a config does not
 change it.
+
+A struct type that contains a pointer to itself, directly or through other structs,
+would be walked forever. Walking the fields of an item whose struct type is already
+one of the structs that lead to it yields errors.ErrRecursiveType instead.
 */
 package walk
 
@@ -45,6 +49,9 @@ type Item struct {
 	// Parent is the item of the struct that has this field, or nil if the field
 	// belongs to the struct being walked.
 	Parent *Item
+
+	// owner is the type of the struct that has this field.
+	owner reflect.Type
 
 	// If the field is a nil pointer to a struct, pointer is that nil pointer and
 	// value is the new struct that Attach points it to.
@@ -78,12 +85,35 @@ func Fields(spec any) iter.Seq2[*Item, error] {
 
 // Fields returns an iterator over the exported fields of the struct that the item
 // holds. It yields nothing if the item is not a struct.
+//
+// If the struct has the same type as one of the structs that lead to the item, then
+// errors.ErrRecursiveType is yielded with a nil item and no fields are walked. This is
+// checked by type, whether or not the pointers of the config are nil.
 func (i *Item) Fields() iter.Seq2[*Item, error] {
 	return func(yield func(*Item, error) bool) {
-		if value := i.Field.Reflect(); value.Kind() == reflect.Struct {
-			walk(value, i, yield)
+		value := i.Field.Reflect()
+		if value.Kind() != reflect.Struct {
+			return
+		}
+
+		if i.isRecursive(value.Type()) {
+			yield(nil, errors.Fmt("%w: %s has type %s", errors.ErrRecursiveType, i.Path, value.Type()))
+			return
+		}
+
+		walk(value, i, yield)
+	}
+}
+
+// isRecursive returns true if the type is that of one of the structs that lead to the
+// item, including the struct that has the item.
+func (i *Item) isRecursive(t reflect.Type) bool {
+	for item := i; item != nil; item = item.Parent {
+		if item.owner == t {
+			return true
 		}
 	}
+	return false
 }
 
 // IsEmbedded returns true if the item is an embedded field.
@@ -120,7 +150,7 @@ func walk(value reflect.Value, parent *Item, yield func(*Item, error) bool) {
 			continue
 		}
 
-		item := &Item{Path: sf.Name, Parent: parent}
+		item := &Item{Path: sf.Name, Parent: parent, owner: value.Type()}
 		if parent != nil {
 			item.Path = parent.Path + "." + sf.Name
 		}

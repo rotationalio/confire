@@ -285,3 +285,94 @@ func TestNotAStruct(t *testing.T) {
 		})
 	}
 }
+
+type Node struct {
+	Name string
+	Next *Node
+}
+
+type EmbeddedNode struct {
+	*EmbeddedNode
+}
+
+type First struct {
+	Second *Second
+}
+
+type Second struct {
+	Third Third
+}
+
+type Third struct {
+	First *First
+}
+
+type Wrapper struct {
+	Node Node
+}
+
+type Siblings struct {
+	Left  Leaf
+	Right *Leaf
+	Deep  Branch
+}
+
+// Walks all of the nested structs and returns the errors of the walk.
+func walkErrors(t *testing.T, fields iter.Seq2[*walk.Item, error]) (errs []error) {
+	t.Helper()
+	for item, err := range fields {
+		if err != nil {
+			assert.Assert(t, item == nil, "there is no item with the error")
+			errs = append(errs, err)
+			continue
+		}
+		errs = append(errs, walkErrors(t, item.Fields())...)
+	}
+	return errs
+}
+
+func TestRecursiveType(t *testing.T) {
+	testCases := []struct {
+		name string
+		spec any
+		path string // the field that the error names
+	}{
+		{"direct", &Node{}, "Next has type walk_test.Node"},
+		{"struct value", Node{}, "Next has type walk_test.Node"},
+		{"set pointers", &Node{Next: &Node{}}, "Next has type walk_test.Node"},
+		{"cycle of values", cycle(), "Next has type walk_test.Node"},
+		{"nested", &Wrapper{}, "Node.Next has type walk_test.Node"},
+		{"embedded", &EmbeddedNode{}, "EmbeddedNode has type walk_test.EmbeddedNode"},
+		{"several types", &First{}, "Second.Third.First has type walk_test.First"},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			errs := walkErrors(t, walk.Fields(tc.spec))
+			assert.Equal(t, 1, len(errs), "the walk should stop at the recursive field")
+			assert.ErrorIs(t, errs[0], errors.ErrRecursiveType, "the type is recursive")
+			assert.Equal(t, "struct type contains a pointer to itself: "+tc.path, errs[0].Error(), "the error should name the field")
+		})
+	}
+
+	t.Run("not descended", func(t *testing.T) {
+		var visited []string
+		for item, err := range walk.Fields(&Node{}) {
+			assert.Ok(t, err, "there is no error until the recursive struct is walked")
+			visited = append(visited, item.Path)
+		}
+		assert.Equal(t, []string{"Name", "Next"}, visited, "the recursive field should be yielded")
+	})
+
+	t.Run("same type twice", func(t *testing.T) {
+		errs := walkErrors(t, walk.Fields(&Siblings{}))
+		assert.Equal(t, 0, len(errs), "fields that do not contain each other may share a type")
+	})
+}
+
+// Returns a node that points to itself.
+func cycle() *Node {
+	node := &Node{}
+	node.Next = node
+	return node
+}
