@@ -15,6 +15,7 @@ Confire (`go.rtnl.ai/confire`) is a configuration management library for service
 - `validate/`: `required` and `validate` tags and the `Validator` interface.
 - `parse/`: converts strings into field types; defines `Decoder` and `Setter`. Used by `defaults` and `env`.
 - `internal/structs/`: reflection helpers (adapted from `fatih/structs`).
+- `internal/walk/`: iterates over the fields of a struct and its nested structs.
 - `structs/`: deprecated aliases of `internal/structs`. Do not import it in this module.
 - `usage/`: prints the environment variables a config accepts. Golden files are in `usage/testdata/`.
 - `merge/`: experimental merging of non-zero values from one struct into another.
