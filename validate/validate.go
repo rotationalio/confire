@@ -188,7 +188,7 @@ type Info struct {
 
 // Attempts to get a Validator variable from the specified field.
 func ValidatorFrom(field *structs.Field) (v Validator) {
-	field.InterfaceFrom(func(i interface{}, ok *bool) { v, *ok = i.(Validator) })
+	v, _ = structs.As[Validator](field.Reflect())
 	return v
 }
 
